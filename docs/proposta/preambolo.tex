@@ -1,0 +1,40 @@
+% Preambolo e notazione condivisi: riusabile anche dalla relazione finale.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sfmath}
+\usepackage{microtype}
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\definecolor{NavyBlue}{HTML}{1F5FD1}
+\usepackage[colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue]{hyperref}
+\usepackage{titlesec}
+
+\definecolor{accent}{HTML}{1F5FD1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{1.6\baselineskip}{0.5\baselineskip}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55\baselineskip}
+\renewcommand{\arraystretch}{1.3}
+% intestazione di tabella blu come nel PDF precedente
+\newcommand{\intest}[1]{\cellcolor{accent}\textcolor{white}{\textbf{#1}}}
+\rowcolors{2}{white}{black!4}
+
+% --- Notazione del modello (una sola definizione, usata ovunque) ---
+\newcommand{\arco}{e}                         % collegamento (arco, da "edge")
+\newcommand{\guasto}{f}                       % guasto di collegamento
+\newcommand{\flusso}{k}                       % flusso (domanda)
+\newcommand{\Ins}[1]{\mathcal{#1}}            % insiemi: \Ins{E}, \Ins{K}, \Ins{F}
+\newcommand{\capac}[1][\arco]{c_{#1}}       % capacita' del collegamento
+\newcommand{\res}[1][\arco]{r_{#1}}           % riserva sul collegamento
+\newcommand{\prim}[1][\arco]{p_{#1}}          % banda dei percorsi primari
+\newcommand{\dom}[1][\flusso]{d_{#1}}         % domanda del flusso
+\newcommand{\var}[1]{\textcolor{accent}{\ensuremath{#1}}}  % evidenzia una variabile nel testo
+\newcommand{\sigmaf}{\sigma_{\flusso}}        % +1 sorgente, -1 destinazione, 0 altrove

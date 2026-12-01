@@ -6,8 +6,9 @@ recompute — and write that up for the exam.
 
 ## Milestones
 
-- [x] **1. Proposal** — problem, hypotheses, experimental plan agreed and
-      sent (`docs/proposta.pdf`).
+- [ ] **1. Proposal** — problem, hypotheses and experimental plan written
+      (`docs/proposta.pdf`, LaTeX source in `docs/proposta/`); still to be
+      sent to the professor.
 - [x] **2. Scaffold** — package layout and the shared `RecoveryStrategy`
       interface, so the three strategies are comparable from day one.
 - [ ] **3. One strategy, end to end** — prove the pipeline works before

@@ -1,0 +1,105 @@
+\documentclass[10pt,a4paper]{article}
+\input{preambolo}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+  {\LARGE\bfseries Ripristino da guasto di collegamento in reti SDN}\\[4pt]
+  {\large\color{black!60} Shared Backup Path Protection a confronto con Fast Reroute e ricalcolo globale}
+\end{center}
+
+{\footnotesize\color{black!60}
+\textbf{Corso:} Discrete and Network Optimization Problems M \quad|\quad
+\textbf{Tipo:} Proposta di project work \quad|\quad
+\textbf{Data:} \today\\
+\textbf{Autori:} Domenico Formosi, Mattia Giovannini, Giacomo Negrini}
+
+\section{Motivazione e problema}
+In una rete SDN un guasto di collegamento costringe il traffico che lo attraversa a cambiare percorso. Le strategie di ripristino rispondono in modo diverso a tre domande: quanta capacità di riserva tenere da parte, quanto tempo serve per tornare operativi e quanti flussi si riescono effettivamente a salvare quando la rete è sotto carico. Questo progetto propone di affrontare il problema con la \textbf{Shared Backup Path Protection (SBPP)} e di misurarne il vantaggio rispetto a tre alternative: la protezione dedicata 1+1, il Fast Reroute e il ricalcolo globale del controller.
+
+\section{Strategia proposta: SBPP}
+SBPP pianifica offline, con un solver MILP, un percorso primario e un percorso di backup disgiunto per ogni flusso accettato. L'idea alla base è che due flussi i cui percorsi primari non possono guastarsi nello stesso evento possono condividere la stessa capacità di riserva su un collegamento di backup, perché non la useranno mai contemporaneamente. Nell'ipotesi di guasto singolo, la riserva su un collegamento deve coprire solo il guasto più gravoso tra quelli che lo interessano, non la somma di tutti.
+
+\subsection{Schema del modello}
+{\footnotesize\color{black!60} Notazione: \var{\arco} indica un collegamento, \var{\guasto} un guasto di collegamento; \var{\res}, \var{\capac} e \var{\prim} sono rispettivamente la riserva, la capacità e la banda dei percorsi primari sul collegamento \var{\arco}.}
+
+\medskip
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth}X@{}}
+\rowcolor{accent}
+\intest{Vincolo} & \intest{Significato}\\
+Riserva \var{\res} su ciascun collegamento \var{\arco} &
+deve coprire, per ogni possibile guasto \var{\guasto \neq \arco}, la domanda dei flussi colpiti da \var{\guasto} che usano \var{\arco} nel proprio backup\\
+Capacità \var{\capac} di ciascun collegamento \var{\arco} &
+capacità impegnata dai percorsi primari (\var{\prim}) più la riserva \var{\res} non deve superare la capacità disponibile: \var{\prim + \res \le \capac}\\
+Obiettivo &
+massimizzare la domanda accettata e, a parità di domanda, minimizzare la riserva totale\\
+\end{tabularx}
+
+{\footnotesize\color{black!60} Il tempo del solver SBPP non pesa al momento del guasto, perché il backup è già installato. A runtime SBPP può comunque essere più lento del Fast Reroute per un altro motivo, cioè la necessità di notificare il guasto fino al nodo sorgente prima della commutazione, mentre il Fast Reroute ripara localmente dove il guasto avviene.}
+
+\section{Strategie di confronto}
+\begin{itemize}
+  \item \textbf{1+1 dedicata.} Il traffico viaggia già duplicato su due percorsi disgiunti; nessuna commutazione è necessaria al guasto, ma l'overhead di capacità è massimo.
+  \item \textbf{Fast Reroute (FRR).} Un bypass locale è precalcolato per ogni collegamento; il nodo a monte del guasto devia subito il traffico, con la reazione più rapida ma un percorso di recupero spesso più lungo. Si valutano due varianti, con e senza condivisione della riserva tra i bypass.
+  \item \textbf{Ricalcolo globale del controller.} Nessuna riserva: dopo il guasto il controller risolve di nuovo il problema di instradamento sul grafo residuo. Si valutano una variante monolitica (tutti i flussi) e una incrementale (può spostare anche flussi non colpiti, ma con una penalità di churn nell'obiettivo).
+\end{itemize}
+
+\section{Ipotesi di ricerca}
+Le ipotesi sono formulate per poter essere smentite dagli esperimenti, non per essere confermate a priori.
+
+\medskip
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.46\textwidth}X@{}}
+\rowcolor{accent}
+\intest{Ipotesi} & \intest{Cosa la smentirebbe}\\
+SBPP riserva meno capacità del Fast Reroute & il Fast Reroute con riserva condivisa raggiunge lo stesso overhead\\
+Il Fast Reroute reagisce più in fretta di SBPP & la notifica verso la sorgente richiesta da SBPP risulta trascurabile rispetto alla commutazione\\
+Il ricalcolo globale salva più flussi quando la rete è molto carica & con rete satura anche il ricalcolo non trova posto, oppure la riserva di SBPP è già sufficiente\\
+Il ricalcolo monolitico sposta molti flussi non colpiti dal guasto, quello incrementale pochi & il churn delle due varianti risulta simile\\
+\end{tabularx}
+
+\section{Piano sperimentale}
+\subsection{Pipeline di simulazione}
+\begin{enumerate}
+  \item \textbf{Topologia} --- reti reali da SNDlib e Topology Zoo, caricate con NetworkX.
+  \item \textbf{Traffico} --- matrici di domanda con banda e latenza, scalate da un fattore di carico.
+  \item \textbf{Pianificazione} --- MILP di SBPP, bypass di FRR, riferimento 1+1; qui si misura il tempo del solver offline.
+  \item \textbf{Guasto} --- failure injection: un collegamento, due collegamenti, oppure un gruppo a rischio condiviso.
+  \item \textbf{Recupero} --- ogni strategia reinstrada i flussi colpiti; il ricalcolo risolve sul grafo residuo.
+  \item \textbf{Metriche} --- raccolta dei risultati in CSV e produzione dei grafici di confronto.
+\end{enumerate}
+
+\subsection{Fattori che variano tra un esperimento e l'altro}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}X@{}}
+\rowcolor{accent}
+\intest{Fattore} & \intest{Valori previsti} & \intest{Perché}\\
+Topologia & 2--4 reti reali più un anello industriale & il vantaggio della riserva condivisa dipende da quanto è magliata la rete\\
+Carico & da 0,3 a 0,9 della capacità & sotto carico alto si vede chi perde flussi\\
+Guasto & tutti i singoli; doppi e gruppi su un sottoinsieme & SBPP e FRR sono dimensionati su un guasto singolo: i guasti multipli li mettono alla prova\\
+Strategia & 1+1, SBPP, FRR, ricalcolo globale (monolitico e incrementale) & è l'oggetto del confronto\\
+Istanze casuali & 20--30 per combinazione & una media su pochi casi inganna: servono intervalli di confidenza\\
+\end{tabularx}
+
+\subsection{Metriche}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}X@{}}
+\rowcolor{accent}
+\intest{Metrica} & \intest{Come si calcola} & \intest{Ipotesi di partenza}\\
+Overhead di capacità & capacità riservata diviso capacità usata dai percorsi primari & SBPP più basso del Fast Reroute\\
+Tasso di ripristino & quota di flussi (e di domanda) ripristinati su tutti i guasti simulati & il ricalcolo salva di più a carico alto\\
+Tempo di pianificazione & tempo del solver offline, con limite di tempo e gap residuo riportato & SBPP il più lento; FRR e 1+1 quasi nullo\\
+Tempo di reazione & modello a parametri: rilevamento, notifica, calcolo, installazione & FRR il più rapido, il ricalcolo il più lento\\
+Churn & flussi non colpiti dal guasto che comunque cambiano percorso & alto nel ricalcolo monolitico, basso nell'incrementale\\
+Allungamento del percorso & salti del percorso di recupero meno quelli del primario & FRR più lungo di SBPP\\
+\end{tabularx}
+
+{\footnotesize\color{black!60} Il tempo di reazione non viene misurato su hardware reale: i tempi di rilevamento, propagazione e commutazione sono parametri di letteratura, citati in relazione con un'analisi di sensibilità. L'unico termine misurato direttamente è il tempo del solver nel ricalcolo globale.}
+
+\section{Limiti dichiarati}
+\begin{itemize}
+  \item \textbf{Reti di piccola scala.} SNDlib e Topology Zoo offrono reti con decine di nodi; il comportamento su reti più grandi resta non verificato.
+  \item \textbf{Limite di tempo del solver.} Quando scatta, il risultato è una soluzione ammissibile e non ottima: il gap residuo va riportato accanto al valore.
+  \item \textbf{Solo protezione di collegamento.} La protezione di nodo resta fuori dallo scope e va dichiarata esplicitamente.
+  \item \textbf{Traffico sintetico.} Si userà un modello gravitazionale dove non sono disponibili le matrici di domanda di SNDlib.
+\end{itemize}
+
+\end{document}

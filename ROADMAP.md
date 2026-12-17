@@ -6,17 +6,17 @@ recompute — and write that up for the exam.
 
 ## Milestones
 
-- [ ] **1. Proposal** — problem, hypotheses and experimental plan written
-      (`docs/proposta.pdf`, LaTeX source in `docs/proposta/`); still to be
-      sent to the professor.
+- [ ] **1. Proposal** — problem, research question and evaluation outline
+      written at a high level (`docs/proposta.pdf`, LaTeX source in
+      `docs/proposta/`); still to be sent to the professor.
 - [x] **2. Scaffold** — package layout and the shared `RecoveryStrategy`
       interface, so the three strategies are comparable from day one.
 - [ ] **3. One strategy, end to end** — prove the pipeline works before
       investing in MILP.
 - [ ] **4. The other two strategies** — the actual comparison becomes
       possible once all three exist.
-- [ ] **5. Metrics and plots** — turn raw runs into the four figures from
-      the proposal.
+- [ ] **5. Metrics and plots** — fix the metric definitions and turn raw
+      runs into the comparison figures.
 - [ ] **6. Experimental campaign** — run it for real, across topologies,
       loads and failure types.
 - [ ] **7. Analysis and report** — read the results, check the hypotheses,
@@ -50,7 +50,7 @@ few, not by trusting the numbers blindly.
 
 ## 4. The other two strategies
 
-- `solvers.sbpp.SBPP` — MILP per the proposal's formulation (primary +
+- `solvers.sbpp.SBPP` — MILP (primary +
   disjoint backup per demand, shared reserve across non-simultaneous
   failures). Start with `pulp` + the default CBC solver.
 - `solvers.global_recompute.GlobalRecompute` — monolithic variant first
@@ -78,8 +78,9 @@ manual data wrangling.
 - Sweep load factor, failure type (single / double / shared-risk group),
   and strategy, with enough random instances per combination for
   confidence intervals.
-- Use the campaign-size calculator logic from the proposal to size this
-  before running it unattended overnight.
+- Choose and document the experimental parameters (load range, instances
+  per combination, solver time limit) and size the campaign before running
+  it unattended overnight; the proposal leaves these open on purpose.
 
 Done when: a full campaign run produces the CSV the final figures and
 report are built from.
@@ -87,7 +88,7 @@ report are built from.
 ## 7. Analysis and report
 
 - Re-render the four figures on the real campaign data.
-- Check each of the four hypotheses from the proposal against what the
+- Check the expected results stated in the proposal against what the
   data actually shows — including the ones that turn out false.
 - Write the final report, explicit about the declared limitations
   (network size, solver time limits, link-only protection, synthetic

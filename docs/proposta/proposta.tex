@@ -24,7 +24,7 @@ Condividere la capacità di riserva tra i percorsi di backup, come fa SBPP, port
 \section{Strategie da confrontare}
 \begin{itemize}
   \item \textbf{Protezione con backup condiviso (SBPP).} Per ogni flusso si pianificano in anticipo, tramite un modello di ottimizzazione, un percorso primario e uno di backup disgiunto. Flussi che non possono essere colpiti dallo stesso guasto possono condividere la riserva sui collegamenti di backup.
-  \item \textbf{Protezione dedicata.} Ogni flusso ha un backup con capacità riservata in esclusiva: è il riferimento per il massimo consumo di riserva.
+  \item \textbf{Protezione dedicata.} Il traffico viaggia già duplicato su diversi percorsi disgiunti; nessuna commutazione è necessaria al guasto, ma l’overhead di capacità è massimo
   \item \textbf{Fast Reroute (FRR).} Deviazioni locali precalcolate attorno al collegamento guasto: reazione rapida, ma percorsi di recupero potenzialmente meno efficienti.
   \item \textbf{Ricalcolo globale del controller.} Nessuna riserva: dopo il guasto il controller ricalcola l'instradamento sulla rete residua.
 \end{itemize}
